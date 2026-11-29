@@ -4,35 +4,146 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>English Mastery</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      background: #f5f7fb;
+      color: #222;
+    }
+
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      margin-top: 20px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    #signInButton {
+      background: #2563eb;
+      color: white;
+    }
+
+    #signOutButton {
+      background: #e5e7eb;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
 </head>
 
 <body>
 
   <h1>English Mastery</h1>
-
   <p>Learn English from A1 to C2.</p>
 
-  <h2>Choose your level</h2>
+  <div class="card">
+    <h2>Your account</h2>
 
-  <button>A1</button>
-  <button>A2</button>
-  <button>B1</button>
-  <button>B1+</button>
-  <button>B2</button>
-  <button>C1</button>
+    <p id="status">You are not signed in.</p>
+    <p id="email"></p>
 
-  <h2>Skills</h2>
+    <button id="signInButton">
+      Sign in with Google
+    </button>
 
-  <p>Grammar</p>
-  <p>Vocabulary</p>
-  <p>Reading</p>
-  <p>Listening</p>
-  <p>Writing</p>
-  <p>Speaking</p>
+    <button id="signOutButton" class="hidden">
+      Sign out
+    </button>
+  </div>
 
-  <hr>
+  <script>
+    const SUPABASE_URL =
+      "https://arwxozppgsiqheidnkeh.supabase.co";
 
-  <button>Sign in with Google</button>
+    const SUPABASE_KEY =
+      "sb_publishable_l6YW6N_jy4G3c6iK_DF8mQ_OYFdWQoE";
+
+    const APP_URL =
+      "https://congminhpanda-dev.github.io/english-mastery/";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const signInButton =
+      document.getElementById("signInButton");
+
+    const signOutButton =
+      document.getElementById("signOutButton");
+
+    const statusText =
+      document.getElementById("status");
+
+    const emailText =
+      document.getElementById("email");
+
+    signInButton.onclick = async () => {
+      const { error } =
+        await client.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: APP_URL
+          }
+        });
+
+      if (error) {
+        alert(error.message);
+      }
+    };
+
+    signOutButton.onclick = async () => {
+      await client.auth.signOut();
+    };
+
+    function showSession(session) {
+      if (session) {
+        statusText.textContent =
+          "Signed in successfully.";
+
+        emailText.textContent =
+          session.user.email;
+
+        signInButton.classList.add("hidden");
+        signOutButton.classList.remove("hidden");
+      } else {
+        statusText.textContent =
+          "You are not signed in.";
+
+        emailText.textContent = "";
+
+        signInButton.classList.remove("hidden");
+        signOutButton.classList.add("hidden");
+      }
+    }
+
+    client.auth.getSession().then(({ data }) => {
+      showSession(data.session);
+    });
+
+    client.auth.onAuthStateChange(
+      (_event, session) => {
+        showSession(session);
+      }
+    );
+  </script>
 
 </body>
 </html>
