@@ -75,7 +75,7 @@
 
   <h3>Choose your level</h3>
 
-  <button>A1</button>
+<button id="levelA1Button">A1</button>
   <button>A2</button>
   <button>B1</button>
   <button>B1+</button>
@@ -92,6 +92,17 @@
   <p>Writing</p>
   <p>Speaking</p>
 </div>
+  <div class="card hidden" id="a1Panel">
+  <h2>A1 English</h2>
+  <p>Choose a skill</p>
+
+  <button>Grammar</button>
+  <button>Vocabulary</button>
+  <button>Reading</button>
+  <button>Listening</button>
+  <button>Writing</button>
+  <button>Speaking</button>
+</div>
   <script>
     const SUPABASE_URL =
       "https://arwxozppgsiqheidnkeh.supabase.co";
@@ -106,7 +117,12 @@
       SUPABASE_URL,
       SUPABASE_KEY
     );
+const levelA1Button =
+  document.getElementById("levelA1Button");
 
+const a1Panel =
+  document.getElementById("a1Panel");
+    
     const signInButton =
       document.getElementById("signInButton");
 
@@ -114,7 +130,9 @@
       document.getElementById("signOutButton");
 const saveTestButton =
   document.getElementById("saveTestButton");
-    
+    levelA1Button.onclick = () => {
+  a1Panel.classList.remove("hidden");
+};
     const statusText =
       document.getElementById("status");
 
